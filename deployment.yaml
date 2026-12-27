@@ -58,6 +58,33 @@ spec:
                 secretKeyRef:
                   name: ${SECRET_NAME}
                   key: security.oauth.password
+            # Lightsail bucket for drawings. Optional, so the service still
+            # starts before these are added.
+            - name: drawings.bucket.name
+              valueFrom:
+                configMapKeyRef:
+                  name: ${CONFIG_NAME}
+                  key: drawings.bucket.name
+                  optional: true
+            - name: drawings.bucket.region
+              valueFrom:
+                configMapKeyRef:
+                  name: ${CONFIG_NAME}
+                  key: drawings.bucket.region
+                  optional: true
+            - name: drawings.bucket.access-key
+              valueFrom:
+                secretKeyRef:
+                  name: ${SECRET_NAME}
+                  key: drawings.bucket.access-key
+                  optional: true
+            - name: drawings.bucket.secret-key
+              valueFrom:
+                secretKeyRef:
+                  name: ${SECRET_NAME}
+                  key: drawings.bucket.secret-key
+                  optional: true
+                  
           # Health check configuration
           livenessProbe:
             httpGet:
