@@ -11,7 +11,7 @@ public class DrawingRateLimiter {
 
     //INCREASE THESE IF IT SUDDENLY STOPS WORKING FUTURE ERIBYTE
     private static final long WINDOW_MS = 60 * 60 * 1000;
-    private static final int MAX_PER_IP = 20;
+    private static final int MAX_PER_IP = 5;
     private static final int MAX_TOTAL = 500;
 
     private final Map<String, Integer> countsByIp = new HashMap<>();

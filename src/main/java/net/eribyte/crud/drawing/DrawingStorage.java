@@ -10,14 +10,19 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.S3Object;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.stream.Stream;
 
 
 @Log4j2
 @Component
 public class DrawingStorage {
+
+    private static final String FOLDER = "drawings/";
+    private static final String EXTENSION = ".png";
 
     private final String bucket;
     private final S3Client client;
@@ -43,16 +48,50 @@ public class DrawingStorage {
                 .build();
     }
 
+    public boolean isConfigured(){
+        return client != null;
+    }
+
     public void save(String drawingId, byte[] png){
+        getClient().putObject(request -> request
+                        .bucket(bucket)
+                        .key(getKey(drawingId))
+                        .contentType("image/png"),
+                RequestBody.fromBytes(png));
+    }
+
+    public byte[] load(String drawingId){
+        return getClient().getObjectAsBytes(request -> request
+                .bucket(bucket)
+                .key(getKey(drawingId))).asByteArray();
+    }
+
+    public void delete(String drawingId){
+        getClient().deleteObject(request -> request
+                .bucket(bucket)
+                .key(getKey(drawingId)));
+    }
+
+    public List<String> listIds(){
+        return getClient().listObjectsV2Paginator(request -> request
+                        .bucket(bucket)
+                        .prefix(FOLDER))
+                .contents().stream()
+                .map(S3Object::key)
+                .filter(key -> key.endsWith(EXTENSION))
+                .map(key -> key.substring(FOLDER.length(), key.length() - EXTENSION.length()))
+                .toList();
+    }
+
+    private String getKey(String drawingId){
+        return FOLDER + drawingId + EXTENSION;
+    }
+
+    private S3Client getClient(){
         if(client == null){
             throw new IllegalStateException("The drawings bucket is not configured");
         }
-
-        client.putObject(request -> request
-                        .bucket(bucket)
-                        .key("drawings/" + drawingId + ".png")
-                        .contentType("image/png"),
-                RequestBody.fromBytes(png));
+        return client;
     }
 
     @PreDestroy
