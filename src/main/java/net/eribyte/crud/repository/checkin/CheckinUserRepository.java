@@ -1,6 +1,7 @@
 package net.eribyte.crud.repository.checkin;
 
 import net.eribyte.crud.entity.checkin.CheckinUserEntity;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,7 +11,11 @@ import java.util.List;
 public interface CheckinUserRepository extends JpaRepository<CheckinUserEntity, String> {
 
     //ties go to whoever reached the count first
-    List<CheckinUserEntity> findTop10ByOrderByCheckinCountDescLastCheckinAsc();
+    List<CheckinUserEntity> findAllByOrderByCheckinCountDescLastCheckinAsc(Limit limit);
+
+    //sum is null when there are no users
+    @Query("SELECT COALESCE(SUM(u.checkinCount), 0) FROM CheckinUserEntity u")
+    long sumCheckinCounts();
 
     /**
      * Requires the pg_trgm extension. Expects a lowercase, non-blank search.
