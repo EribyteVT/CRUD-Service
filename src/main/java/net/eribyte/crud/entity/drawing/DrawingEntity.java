@@ -34,4 +34,8 @@ public class DrawingEntity {
 
     @Column(name="reviewed_at")
     private Instant reviewedAt;
+
+    //who signed it, null when nobody did
+    @Column(name="name")
+    private String name;
 }

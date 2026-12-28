@@ -5,6 +5,7 @@ import lombok.extern.log4j.Log4j2;
 import net.eribyte.crud.Constants.ResponseConstants;
 import net.eribyte.crud.drawing.DrawingId;
 import net.eribyte.crud.drawing.DrawingImage;
+import net.eribyte.crud.drawing.DrawingName;
 import net.eribyte.crud.drawing.DrawingRateLimiter;
 import net.eribyte.crud.drawing.DrawingStorage;
 import net.eribyte.crud.entity.drawing.DrawingEntity;
@@ -44,7 +45,9 @@ public class DrawingController {
     @PostMapping(value = "/drawing/add",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public CrudResponseEntity addDrawing(@RequestParam("image") MultipartFile upload, HttpServletRequest request){
+    public CrudResponseEntity addDrawing(@RequestParam("image") MultipartFile upload,
+                                         @RequestParam(value = "name", required = false) String signature,
+                                         HttpServletRequest request){
         try {
             if(!rateLimiter.allow(getClientIp(request))){
                 return new CrudResponseEntity(ResponseConstants.RATE_LIMITED_RESPONSE, null);
@@ -61,12 +64,13 @@ public class DrawingController {
 
             Instant createdAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
             String drawingId = DrawingId.create(createdAt);
+            String name = DrawingName.clean(signature);
 
             storage.save(drawingId, png);
-            addForReview(drawingId, createdAt);
+            addForReview(drawingId, createdAt, name);
 
             return new CrudResponseEntity(ResponseConstants.OKAY_RESPONSE,
-                    new DrawingInfo(drawingId, createdAt.toString()));
+                    new DrawingInfo(drawingId, createdAt.toString(), name));
         }
         catch (Exception e){
             log.error("Failed to save drawing", e);
@@ -116,9 +120,9 @@ public class DrawingController {
     }
 
     //the drawing is already saved, so if this fails DrawingCleanup adds it later
-    private void addForReview(String drawingId, Instant createdAt){
+    private void addForReview(String drawingId, Instant createdAt, String name){
         try {
-            repository.save(new DrawingEntity(drawingId, DrawingEntity.PENDING, createdAt, null, null));
+            repository.save(new DrawingEntity(drawingId, DrawingEntity.PENDING, createdAt, null, null, name));
         }
         catch (Exception e){
             log.error("Failed to add drawing {} for review", drawingId, e);

@@ -51,7 +51,7 @@ public class DrawingCleanup {
             Instant createdAt = DrawingId.getCreatedAt(drawingId);
 
             if(createdAt != null && !known.contains(drawingId)){
-                repository.save(new DrawingEntity(drawingId, DrawingEntity.PENDING, createdAt, null, null));
+                repository.save(new DrawingEntity(drawingId, DrawingEntity.PENDING, createdAt, null, null, null));
                 log.info("Added missing drawing {}", drawingId);
             }
         }
